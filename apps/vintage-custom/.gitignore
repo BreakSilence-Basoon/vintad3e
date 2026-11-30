@@ -1,0 +1,6 @@
+reference-private/
+.next/
+node_modules/
+next-env.d.ts
+*.tsbuildinfo
+.env*

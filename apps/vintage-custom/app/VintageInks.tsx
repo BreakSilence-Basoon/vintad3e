@@ -15,21 +15,23 @@ export function vintageSlots(id: string) {
 }
 
 type Props = {
+  name:string;
   slots: ReturnType<typeof vintageSlots>;
   colors: string[];
   onChange: (index: number, color: string) => void;
 };
 
-export function VintageInks({ slots, colors, onChange }: Props) {
+export function PlateInkPicker({ name, slots, colors, onChange }: Props) {
   const [index, setIndex] = useState(0);
   const color = colors[index];
-  return <div className="vintage-inks">
+  return <div className="selected-inks" role="group" aria-label={name+" 잉크 색상"}>
+    <div className="ink-heading"><span className="ink-title" title={name}>{name} · 잉크 색상</span>
     {slots.length > 1 && <div className="ink-slots" role="group" aria-label="변경할 도안 영역">
-      {slots.map((slot, i) => <button type="button" key={slot.label} aria-pressed={i === index} onClick={() => setIndex(i)}>
-        <i style={{ backgroundColor:colors[i] }}/>{slot.label}
+      {slots.map((slot, i) => <button type="button" key={i} title={slot.label} aria-label={`${i+1}도 ${slot.label}`} aria-pressed={i === index} onClick={() => setIndex(i)}>
+        <i style={{ backgroundColor:colors[i] }}/>{i+1}도
       </button>)}
-    </div>}
-    <div className="ink-options vintage-swatches" role="group" aria-label="빈티지 잉크 색상">
+    </div>}</div>
+    <div className="ink-options vintage-swatches" role="group" aria-label="잉크 색 선택">
       {vintagePalette.map(ink => <button type="button" key={ink.label} title={ink.label} aria-label={ink.label}
         aria-pressed={color === ink.swatches[0]} onClick={() => onChange(index, ink.swatches[0])}>
         <i style={{backgroundColor:ink.swatches[0]}}/>

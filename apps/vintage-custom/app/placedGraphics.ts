@@ -10,6 +10,7 @@ export type PlacedGraphic = {
   side:"front" | "back";
   retailInks:Record<string,string>;
   vintageInks:Record<string,string[]>;
+  baseInks?:Record<string,string[]>;
   hiddenPlates:Record<string,number[]>;
 };
 
@@ -24,10 +25,11 @@ export function resolveLayer(layer:PlacedGraphic, selected:Graphic, catalog:Prin
     spec?.previewFile ? {...selected,file:spec.previewFile,uv:spec.previewUv} : selected;
   const slots=getInkSlots(graphic,amber);
   const sourceColors=slots.map(slot=>slot.color);
-  const vintageKey=[vintageId,film?.file].join("/");
-  const colors=layer.vintageInks[vintageKey] ?? sourceColors;
-  const activeInk:InkOption|undefined=vintageId ? {
-    label:"빈티지",swatches:colors,sourceColors:slots.length>1 ? sourceColors : undefined,
+  const customColors=!!vintageId || inks.length===0;
+  const colorKey=[vintageId ?? kind,film?.file].join("/");
+  const colors=(vintageId ? layer.vintageInks : layer.baseInks)?.[colorKey] ?? sourceColors;
+  const activeInk:InkOption|undefined=customColors ? {
+    label:"잉크 색상",swatches:colors,sourceColors:slots.length>1 ? sourceColors : undefined,
     previewFile:amber ? "ink-daniel-caesar-amber.png" : undefined,
   } : retailInk;
   const recordedSize=film ?? spec;
@@ -38,7 +40,7 @@ export function resolveLayer(layer:PlacedGraphic, selected:Graphic, catalog:Prin
   const plateKey=[vintageId ?? kind,activeInk?.previewFile ?? ""].join("/");
   const hidden=layer.hiddenPlates[plateKey] ?? [];
   const visibility=slots.map((_,i)=>!hidden.includes(i));
-  const plateColors=vintageId ? colors : amber ? sourceColors : activeInk?.swatches ?? sourceColors;
+  const plateColors=customColors ? colors : amber ? sourceColors : activeInk?.swatches ?? sourceColors;
   const physical=actualSize && profile ? {
     canvasWidthMm:actualSize.widthMm/(profile.uv[2]-profile.uv[0]),
     canvasHeightMm:actualSize.heightMm/(profile.uv[3]-profile.uv[1]),
@@ -52,6 +54,6 @@ export function resolveLayer(layer:PlacedGraphic, selected:Graphic, catalog:Prin
   } else if (hidden.length || (amber && vintageId)) {
     ink={label:"분판",swatches:plateColors,derivedPlates:{input,visibility}};
   }
-  return {layerId:layer.id,graphic,profile,ink,inks,activeInk,slots,sourceColors,colors,vintageKey,
+  return {layerId:layer.id,graphic,profile,ink,inks,activeInk,slots,sourceColors,colors,colorKey,customColors,
     plateKey,hidden,visibility,plateColors,input,actualSize,recordedSize,aspect,film,spec};
 }

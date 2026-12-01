@@ -6,7 +6,7 @@ import { PrintTable, type PrintSide } from "./PrintTable";
 import { VintagePicker, type VintageProduct } from "./VintagePicker";
 import { ProductGallery } from "./ProductGallery";
 import { resolveLayer, type PlacedGraphic } from "./placedGraphics";
-import { VintageInks } from "./VintageInks";
+import { PlateInkPicker } from "./VintageInks";
 import { PlateControls, usePlateOutput } from "./PlateControls";
 import { getPrintProfile } from "./graphicPrint";
 import { garmentDimensions, type GarmentKind, type GarmentSize } from "./garmentDimensions";
@@ -141,15 +141,23 @@ export default function Home() {
         {allGraphics.filter(g=>g.series===visibleSeries && (vintage || hasBack || printSide(g.id)==="front")).map(g=><button key={g.id} aria-label={g.name} title={g.name+" 추가"} onClick={()=>addGraphic(g)}>
           <img src={`/reference/${g.file}`} alt=""/></button>)}
       </div>
-      {active && vintage && <VintageInks key={active.layerId+active.vintageKey} slots={active.slots} colors={active.colors} onChange={(index, color) => {
-        editActive(layer=>({...layer,vintageInks:{...layer.vintageInks,[active.vintageKey]:(layer.vintageInks[active.vintageKey] ?? active.sourceColors).map((c,i)=>i===index?color:c)}}));
+      {active && active.customColors && <PlateInkPicker key={active.layerId+active.colorKey} name={active.graphic.name} slots={active.slots} colors={active.colors} onChange={(index, color) => {
+        const field=vintage ? "vintageInks" : "baseInks";
+        editActive(layer=>{
+          const existing=layer[field] ?? {};
+          const colors=(existing[active.colorKey] ?? active.sourceColors).map((old,i)=>i===index ? color : old);
+          return {...layer,[field]:{...existing,[active.colorKey]:colors}};
+        });
       }}/>}
-      {active && !vintage && active.inks.length>0 && <div className="ink-options" role="group" aria-label="잉크 색상">
+      {active && !active.customColors && <div className="selected-inks" role="group" aria-label={active.graphic.name+" 잉크 색상"}>
+        <span className="ink-title" title={active.graphic.name}>{active.graphic.name} · 잉크 색상</span>
+        <div className="ink-options">
         {active.inks.map(ink=><button key={ink.label} type="button" aria-pressed={active.activeInk===ink}
           onClick={()=>editActive(layer=>({...layer,retailInks:{...layer.retailInks,[kind]:ink.label}}))}>
           <span className="ink-swatch" aria-hidden="true">{ink.swatches.map((color,i)=><i key={i} style={{backgroundColor:color}}/>)}</span>
           {ink.label}
         </button>)}
+        </div>
       </div>}
     </section>
     {panel==="layers" && active && <section className="layer-drawer" aria-label="배치한 그래픽">

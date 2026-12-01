@@ -62,7 +62,11 @@ button:focus-visible { outline:2px solid #252326; outline-offset:3px; }
 .ink-options button[aria-pressed=true] {border-color:#302d2b;}
 .ink-swatch {display:flex;width:15px;height:15px;overflow:hidden;border-radius:50%;}
 .ink-swatch i {flex:1;}
-.vintage-inks {display:grid;justify-items:center;gap:5px;}
+.selected-inks {display:grid;gap:3px;justify-items:center;max-width:100%;min-width:0;}
+.ink-heading {display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-width:0;}
+.ink-title {font-size:12px;line-height:19px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ink-heading .ink-slots {flex-shrink:0;}
+.ink-heading .ink-slots button {padding:2px 5px;white-space:nowrap;}
 .ink-slots {display:flex;gap:4px;}
 .ink-slots button,.custom-ink {display:flex;align-items:center;gap:5px;font-size:12px;border-radius:16px;padding:4px 9px;}
 .ink-slots button[aria-pressed=true] {background:#efeeec;}

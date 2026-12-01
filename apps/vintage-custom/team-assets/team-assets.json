@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "archives": [
+    {
+      "file": "vintage-products-01.zip",
+      "sha256": "28ebb26d3babcaef4a41eae432afe5928e64430afcfa362457425d1dc2bd2f89",
+      "files": 34,
+      "bytes": 20545367
+    },
+    {
+      "file": "vintage-products-02.zip",
+      "sha256": "5f4269da217b088381b17de4d44a603dd3523f5d54fdf56e493277ddf65a051e",
+      "files": 43,
+      "bytes": 20548040
+    },
+    {
+      "file": "vintage-products-03.zip",
+      "sha256": "abdac69834a5a32231b61d9fb27bf671c42d6cc497f6c127bdc619f52d60adf7",
+      "files": 23,
+      "bytes": 20711358
+    },
+    {
+      "file": "vintage-products-04.zip",
+      "sha256": "ab4104e01b1afd0bdf4a350daa4f3747734a695b65e13226d46153ed4f3b4dcd",
+      "files": 31,
+      "bytes": 20260965
+    },
+    {
+      "file": "vintage-products-05.zip",
+      "sha256": "c331a611cffa9cbc5ab6baa6dedf5048872cd7891c40bff11b74c69c4c6b4961",
+      "files": 31,
+      "bytes": 20284911
+    },
+    {
+      "file": "vintage-products-06.zip",
+      "sha256": "a973da52660dd093b4be5d54978ec79d7373c363569573bef3d8b855a28f3719",
+      "files": 69,
+      "bytes": 20371461
+    },
+    {
+      "file": "vintage-products-07.zip",
+      "sha256": "14d17ab8bc4a6b740c6172ae93f3d4dbd43fc69963782d1f7efb9035e3d6320b",
+      "files": 14,
+      "bytes": 19934079
+    },
+    {
+      "file": "vintage-products-08.zip",
+      "sha256": "525996482d3b95d84deb0ed86c064b25acf531ca5779a1e80b3b7482a2de2009",
+      "files": 14,
+      "bytes": 20116356
+    },
+    {
+      "file": "vintage-products-09.zip",
+      "sha256": "7f004f604f87382b92517960d5eb929d6201239b650d1a6239c9813056977974",
+      "files": 14,
+      "bytes": 19935642
+    },
+    {
+      "file": "vintage-products-10.zip",
+      "sha256": "0a543aaddf71647414c861b4a58d1949bbd9a8a32a5b3c90fa8382fabb5a3681",
+      "files": 15,
+      "bytes": 19911332
+    },
+    {
+      "file": "vintage-products-11.zip",
+      "sha256": "5522daad1f3b887522683ff2d0834034abe602b17d15c4d34cd5f66156f98679",
+      "files": 19,
+      "bytes": 20401227
+    },
+    {
+      "file": "vintage-products-12.zip",
+      "sha256": "518d7f235c0b5f3a0553810bf584d92757fa5aa662f801f544571af765b999e4",
+      "files": 15,
+      "bytes": 19230373
+    },
+    {
+      "file": "vintage-products-13.zip",
+      "sha256": "c5ed21ca75661d8b4f7029b284894f7bf7edbfedc52c74d42224acb1cc1a79de",
+      "files": 1,
+      "bytes": 20187054
+    },
+    {
+      "file": "vintage-products-14.zip",
+      "sha256": "362514bb09509f8779e059003ee023281acfb47c99b927e1c318bd3ec5daae97",
+      "files": 16,
+      "bytes": 20799284
+    },
+    {
+      "file": "vintage-products-15.zip",
+      "sha256": "aca8beac1987ccee03d3246413530ed8c0cd8dfe4b8fe1bc68ceea9e2b3aa910",
+      "files": 14,
+      "bytes": 20397291
+    },
+    {
+      "file": "vintage-products-16.zip",
+      "sha256": "4c0799659534d48a21896505ab221c6c2a7004305636cea8953cbeb22b1071a8",
+      "files": 14,
+      "bytes": 19281867
+    },
+    {
+      "file": "vintage-products-17.zip",
+      "sha256": "f5d56716a363734c9d03702d8666e095c2e7f5891bfc127b2fd245ba98c1f07f",
+      "files": 15,
+      "bytes": 20570617
+    },
+    {
+      "file": "vintage-products-18.zip",
+      "sha256": "ba8cacf50dd113d7aa1d572bc7bf95c7234ca078aa7b82813c94116809eb5c78",
+      "files": 16,
+      "bytes": 19634245
+    },
+    {
+      "file": "vintage-products-19.zip",
+      "sha256": "890cf4d347b660d7adca138719bff71be30d07bd87e1702f893ef3470addfbcf",
+      "files": 17,
+      "bytes": 19974318
+    },
+    {
+      "file": "vintage-products-20.zip",
+      "sha256": "dce02cd6284e3880da0c942cc4c563450c8f73b620a5a31541acc2d19cf70b58",
+      "files": 17,
+      "bytes": 20540077
+    },
+    {
+      "file": "vintage-products-21.zip",
+      "sha256": "92db0a10a771d3e5092a3c15ae7515fbc6cb45684b1241446a37ba169ba5fbca",
+      "files": 19,
+      "bytes": 20520604
+    },
+    {
+      "file": "vintage-products-22.zip",
+      "sha256": "d2f6926c37c8995d79688d150b375a4afa7c07d31f5a9f906952f2bafc275b97",
+      "files": 504,
+      "bytes": 17157806
+    },
+    {
+      "file": "vintage-gallery-01.zip",
+      "sha256": "ec21ed4d55366c330ab1cc16893d952d684d10bd5b14d080e7ece7a9d31acd85",
+      "files": 46,
+      "bytes": 20559511
+    },
+    {
+      "file": "vintage-gallery-02.zip",
+      "sha256": "edc7bd510b145ca7e570a55decbd8c16cdb7b4395cea018bbc751928d14cddc2",
+      "files": 7,
+      "bytes": 2043000
+    },
+    {
+      "file": "vintage-graphics-01.zip",
+      "sha256": "07064502de4929485e0f200e3b60ed19d37c07687e10701ce5eae816d975d98b",
+      "files": 47,
+      "bytes": 16315486
+    },
+    {
+      "file": "vintage-season-two-01.zip",
+      "sha256": "e24ba8525f8a70bfb53add120a098677cd441efd42623acb2723d5d69f607cd3",
+      "files": 42,
+      "bytes": 12129129
+    }
+  ]
+}

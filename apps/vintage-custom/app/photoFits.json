@@ -1,0 +1,102 @@
+{
+  "front": {
+    "short": {
+      "width": 607,
+      "height": 517,
+      "chestPx": 379,
+      "centerX": 294,
+      "shoulderY": 6,
+      "hemY": 509
+    },
+    "long": {
+      "width": 690,
+      "height": 530,
+      "chestPx": 431,
+      "centerX": 341,
+      "shoulderY": 2,
+      "hemY": 526
+    },
+    "women-short": {
+      "width": 514,
+      "height": 537,
+      "chestPx": 298,
+      "centerX": 256,
+      "shoulderY": 3,
+      "hemY": 532
+    },
+    "women-long": {
+      "width": 428,
+      "height": 495,
+      "chestPx": 222,
+      "centerX": 214,
+      "shoulderY": 2,
+      "hemY": 393
+    },
+    "hoodie": {
+      "width": 395,
+      "height": 445,
+      "chestPx": 245,
+      "centerX": 190,
+      "shoulderY": 150,
+      "hemY": 411
+    },
+    "zip-hoodie": {
+      "width": 720,
+      "height": 780,
+      "chestPx": 412,
+      "centerX": 365,
+      "shoulderY": 230,
+      "hemY": 708
+    }
+  },
+  "back": {
+    "short": {
+      "width": 341,
+      "height": 343,
+      "chestPx": 218,
+      "centerX": 169,
+      "shoulderY": 10,
+      "hemY": 335
+    },
+    "long": {
+      "width": 690,
+      "height": 530,
+      "chestPx": 431,
+      "centerX": 341,
+      "shoulderY": 2,
+      "hemY": 526
+    },
+    "women-short": {
+      "width": 514,
+      "height": 537,
+      "chestPx": 298,
+      "centerX": 256,
+      "shoulderY": 3,
+      "hemY": 532
+    },
+    "women-long": {
+      "width": 428,
+      "height": 495,
+      "chestPx": 222,
+      "centerX": 214,
+      "shoulderY": 2,
+      "hemY": 393
+    },
+    "hoodie": {
+      "width": 462,
+      "height": 529,
+      "chestPx": 290,
+      "centerX": 231,
+      "shoulderY": 52,
+      "hemY": 458
+    },
+    "zip-hoodie": {
+      "width": 1205,
+      "height": 1306,
+      "chestPx": 738,
+      "centerX": 602,
+      "shoulderY": 155,
+      "hemY": 1214
+    }
+  }
+}

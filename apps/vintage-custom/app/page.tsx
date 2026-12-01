@@ -141,24 +141,20 @@ export default function Home() {
         {allGraphics.filter(g=>g.series===visibleSeries && (vintage || hasBack || printSide(g.id)==="front")).map(g=><button key={g.id} aria-label={g.name} title={g.name+" 추가"} onClick={()=>addGraphic(g)}>
           <img src={`/reference/${g.file}`} alt=""/></button>)}
       </div>
-      {active && active.customColors && <PlateInkPicker key={active.layerId+active.colorKey} name={active.graphic.name} slots={active.slots} colors={active.colors} onChange={(index, color) => {
-        const field=vintage ? "vintageInks" : "baseInks";
-        editActive(layer=>{
-          const existing=layer[field] ?? {};
-          const colors=(existing[active.colorKey] ?? active.sourceColors).map((old,i)=>i===index ? color : old);
-          return {...layer,[field]:{...existing,[active.colorKey]:colors}};
-        });
-      }}/>}
-      {active && !active.customColors && <div className="selected-inks" role="group" aria-label={active.graphic.name+" 잉크 색상"}>
-        <span className="ink-title" title={active.graphic.name}>{active.graphic.name} · 잉크 색상</span>
-        <div className="ink-options">
-        {active.inks.map(ink=><button key={ink.label} type="button" aria-pressed={active.activeInk===ink}
-          onClick={()=>editActive(layer=>({...layer,retailInks:{...layer.retailInks,[kind]:ink.label}}))}>
-          <span className="ink-swatch" aria-hidden="true">{ink.swatches.map((color,i)=><i key={i} style={{backgroundColor:color}}/>)}</span>
-          {ink.label}
-        </button>)}
-        </div>
-      </div>}
+      {active && <PlateInkPicker key={active.layerId+active.colorKey+active.graphic.file} name={active.graphic.name} slots={active.slots} colors={active.colors}
+        presets={vintage ? [] : active.inks} preset={active.preset} onPreset={label=>editActive(layer=>{
+          const baseInks={...layer.baseInks};
+          delete baseInks[active.colorKey];
+          return {...layer,baseInks,retailInks:{...layer.retailInks,[kind]:label}};
+        })}
+        onChange={(index,color)=>{
+          const field=vintage ? "vintageInks" : "baseInks";
+          editActive(layer=>{
+            const existing=layer[field] ?? {};
+            const colors=(existing[active.colorKey] ?? active.colors).map((old,i)=>i===index ? color : old);
+            return {...layer,[field]:{...existing,[active.colorKey]:colors}};
+          });
+        }}/>}
     </section>
     {panel==="layers" && active && <section className="layer-drawer" aria-label="배치한 그래픽">
       <header className="vintage-header"><h2>배치한 그래픽</h2><button type="button" className="close" aria-label="배치 목록 닫기" onClick={()=>setPanel(null)}>×</button></header>

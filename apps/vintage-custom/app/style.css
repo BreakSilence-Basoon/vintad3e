@@ -66,6 +66,9 @@ button:focus-visible { outline:2px solid #252326; outline-offset:3px; }
 .ink-heading {display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-width:0;}
 .ink-title {font-size:12px;line-height:19px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ink-heading .ink-slots {flex-shrink:0;}
+.ink-presets {min-width:55px;max-width:94px;padding:1px 3px;font:inherit;font-size:11px;color:inherit;background:#fff;border:1px solid #ddd;border-radius:4px;}
+.ink-hex {width:72px;padding:4px 5px;font:12px/16px monospace;color:inherit;border:1px solid #ddd;border-radius:5px;}
+.vintage-swatches .custom-ink {min-width:24px;height:24px;border:2px solid #fff;outline:1px solid #ccc;border-radius:6px;}
 .ink-heading .ink-slots button {padding:2px 5px;white-space:nowrap;}
 .ink-slots {display:flex;gap:4px;}
 .ink-slots button,.custom-ink {display:flex;align-items:center;gap:5px;font-size:12px;border-radius:16px;padding:4px 9px;}

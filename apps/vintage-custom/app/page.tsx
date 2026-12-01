@@ -1,3 +1,177 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { graphics, printSide, type Graphic, type PrintCatalog } from "./graphics";
+import { PrintTable, type PrintSide } from "./PrintTable";
+import { VintagePicker, type VintageProduct } from "./VintagePicker";
+import { ProductGallery } from "./ProductGallery";
+import { retailInkOptions, type InkOption } from "./inkOptions";
+import { VintageInks } from "./VintageInks";
+import { PlateControls, usePlateOutput } from "./PlateControls";
+import { getInkSlots, getPrintProfile } from "./graphicPrint";
+import { garmentDimensions, type GarmentKind, type GarmentSize } from "./garmentDimensions";
+import "./style.css";
+
+const garments: {id:GarmentKind; label:string; sizes:GarmentSize[]}[] = [
+  {id:"short", label:"반팔", sizes:["M","L","XL"]},
+  {id:"long", label:"롱슬리브", sizes:["M","L","XL"]},
+  {id:"women-short", label:"여성 반팔", sizes:["F"]},
+  {id:"women-long", label:"여성 롱슬리브", sizes:["F"]},
+  {id:"hoodie", label:"후드", sizes:["F"]},
+  {id:"zip-hoodie", label:"후드 집업", sizes:["F"]},
+];
+
+type Panel = "garment" | "vintage" | "size" | "plates" | null;
 export default function Home() {
-  return null;
+  const [series,setSeries] = useState<Graphic["series"]>("original");
+  const [graphicId,setGraphic] = useState<string|null>(null);
+  const [inkByGraphic,setInkByGraphic] = useState<Record<string,string>>({});
+  const [vintageColors,setVintageColors] = useState<Record<string,string[]>>({});
+  const [kind,setKind] = useState<GarmentKind>("short");
+  const [vintage,setVintage] = useState<VintageProduct>();
+  const [size,setSize] = useState<GarmentSize>("M");
+  const [panel,setPanel] = useState<Panel>(null);
+  const [side,setSide] = useState<PrintSide>("front");
+  const [enlarged,setEnlarged] = useState(false);
+  const [gallery,setGallery] = useState(false);
+  const [catalog,setCatalog] = useState<PrintCatalog>({graphics:{},frames:[],seasonTwo:[],films:{}});
+  const [hiddenPlates,setHiddenPlates] = useState<Record<string,number[]>>({});
+  const [enteredWidths,setEnteredWidths] = useState<Record<string,number>>({});
+  useEffect(()=>{
+    try {setEnteredWidths(JSON.parse(localStorage.getItem("garment-print-widths-mm") ?? "{}") ?? {});} catch {}
+  },[]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    const refresh=()=>fetch("/api/print-catalog",{cache:"no-store",signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json();})
+      .then(data=>{if(!controller.signal.aborted)setCatalog(data);}).catch(()=>{});
+    void refresh();
+    window.addEventListener("focus",refresh);
+    return ()=>{controller.abort();window.removeEventListener("focus",refresh);};
+  },[panel==="plates"]);
+  const garment = garments.find(g=>g.id===kind)!;
+  const availableGarments = garments.filter(g=>!catalog.basePhotos || catalog.basePhotos.some(p=>p.id===g.id && p.front));
+  const hasBack = catalog.basePhotos?.some(p=>p.id===kind && p.back) ?? true;
+  const allGraphics = [...graphics,...catalog.seasonTwo];
+  const visibleSeries = series==="original-2" && !catalog.seasonTwo.length ? "original" : series;
+  const selected = allGraphics.find(g=>g.id===graphicId);
+  const inks = selected ? retailInkOptions(selected.id,kind) : [];
+  const retailKey = kind + "/" + graphicId;
+  const retailInk = inks.find(ink => ink.label === inkByGraphic[retailKey]) ?? inks[0];
+  const amber = graphicId === "daniel-caesar" && (!!vintage || !!retailInk?.previewFile);
+  const spec = selected && catalog.graphics[selected.id];
+  const film = selected && catalog.films?.[selected.id]?.[amber ? "amber" : "default"];
+  const graphic = selected && (film ? {...selected,file:film.file,uv:film.uv,plates:film.plates} :
+    spec?.previewFile ? {...selected,file:spec.previewFile,uv:spec.previewUv} : selected);
+  const vintageKey = [vintage?.id,graphicId,film?.file].join("/");
+  const slots = getInkSlots(graphic,amber);
+  const sourceColors = slots.map(slot => slot.color);
+  const colors = vintageColors[vintageKey] ?? sourceColors;
+  const activeInk:InkOption|undefined = vintage ? {
+    label:"빈티지", swatches:colors, sourceColors:slots.length > 1 ? sourceColors : undefined,
+    previewFile:amber ? "ink-daniel-caesar-amber.png" : undefined,
+  } : retailInk;
+  const recordedSize = film ?? spec;
+  const aspect = (graphic && getPrintProfile(graphic)?.aspect) ?? graphic?.aspect;
+  const entered = graphic && enteredWidths[graphic.id];
+  const actualSize = recordedSize ?? (typeof entered === "number" && entered>0 && aspect ? {widthMm:entered,heightMm:entered/aspect} : undefined);
+  const profile = getPrintProfile(graphic,actualSize);
+  const frame = recordedSize?.frameId ? catalog.frames.find(f=>f.id===recordedSize.frameId) : undefined;
+  const plateKey = [vintage?.id ?? kind, graphicId, activeInk?.previewFile ?? ""].join("/");
+  const hidden = hiddenPlates[plateKey] ?? [];
+  const visibility = slots.map((_,i)=>!hidden.includes(i));
+  const plateColors = vintage ? colors : amber ? sourceColors : (activeInk?.swatches ?? sourceColors);
+  const useLayers = !!graphic?.plates?.length || hidden.length>0 || (amber && !!vintage);
+  const physical = actualSize && profile ? {
+    canvasWidthMm:actualSize.widthMm/(profile.uv[2]-profile.uv[0]),
+    canvasHeightMm:actualSize.heightMm/(profile.uv[3]-profile.uv[1]),
+  } : {};
+  const output = usePlateOutput(!film && graphic && (panel==="plates" || useLayers) ? {
+    ...(graphic.plates?.length ? {plateUrls:graphic.plates.map(p=>"/reference/"+p.file)} :
+      {src:"/reference/"+(activeInk?.previewFile ?? graphic.file),sourceColors:slots.length>1 ? sourceColors : ["#000000"]}),
+    ...physical,
+  } : undefined);
+  const renderedInk = film ? {label:"분판",swatches:plateColors,
+    layers:film.plates.map((p,i)=>({url:"/reference/"+p.previewFile,color:plateColors[i],visible:visibility[i]}))} : useLayers ? {label:"분판",swatches:plateColors,
+    layers:(output.items ?? []).map((item,i)=>({url:item.url,color:plateColors[i],visible:visibility[i]}))} : activeInk;
+  const sizeText = actualSize ? `${recordedSize ? "인쇄 도안" : "직접 입력한 도안"} ${+actualSize.widthMm.toFixed(1)} × ${+actualSize.heightMm.toFixed(1)} mm` :
+    profile ? `사진 추정 ${profile.width} × ${+(profile.width/profile.aspect).toFixed(1)} cm` : "인쇄 크기 미확인";
+  const garmentFit = vintage ? vintage.fit : undefined;
+  const dimensions = garmentDimensions[kind][size];
+  const length = vintage ? garmentFit?.lengthCm : dimensions?.length;
+  const chest = vintage ? garmentFit?.chestCm : dimensions?.chest;
+  const widthComparison = chest && profile ? Math.round(100*profile.width/chest) : undefined;
+  const garmentLabel = [chest && `가슴 단면 ${chest} cm`,length && `총장 ${length} cm`].filter(Boolean).join(" · ") ||
+    (vintage && !vintage.photoWidthCm ? "의류 사진의 실측 배율 미확인" : "");
+  const toggle = (next:Panel)=>setPanel(old=>old===next?null:next);
+  return <main className={gallery ? "studio gallery-view" : "studio"} onKeyDown={e=>{if(e.key==="Escape")setPanel(null)}}>
+    <nav className="switch" aria-label="작업 보기">
+      <button aria-pressed={!gallery} onClick={()=>{setPanel(null);setGallery(false)}}>꾸미기</button>
+      <button aria-pressed={gallery} onClick={()=>{setPanel(null);setGallery(true)}}>갤러리</button>
+    </nav>
+    <div hidden={gallery}>
+    <section className="stage" aria-label="실크스크린 작업대" onPointerDown={()=>setPanel(null)}>
+      <PrintTable garment={kind} size={size} side={side} graphic={graphic} profile={profile} enlarged={enlarged} vintage={vintage} ink={renderedInk}/>
+    </section>
+    <button className="back" type="button" aria-label={enlarged?"전체 작업대 보기":"의류 확대"} aria-pressed={enlarged} onClick={()=>setEnlarged(v=>!v)}>
+      <span aria-hidden="true">{enlarged?"−":"＋"}</span>
+    </button>
+    <aside className="tools" aria-label="의류 편집 도구">
+      <button aria-label="의류 종류 선택" aria-expanded={panel==="garment"} onClick={()=>toggle("garment")}>
+        <img className="product-icon" src={kind==="short" ? "/reference/press-short.png" : `/reference/base-${kind}.png`} alt=""/>
+      </button>
+      <button className="vintage-tool" aria-label="빈티지 제품 선택" aria-expanded={panel==="vintage"} onClick={()=>toggle("vintage")}>빈티지</button>
+      {graphic && <button className="side-tool" aria-label="도안 분판" aria-expanded={panel==="plates"} onClick={()=>toggle("plates")}>분판</button>}
+      {!vintage && <>
+        <button className="size-icon" aria-label="사이즈 선택" aria-expanded={panel==="size"} onClick={()=>toggle("size")}>{size}</button>
+        {hasBack && <button className="side-tool" aria-label={side==="front"?"뒷면 보기":"앞면 보기"} onClick={()=>{setSide(s=>s==="front"?"back":"front");setPanel(null)}}>{side==="front"?"앞면":"뒷면"}</button>}
+      </>}
+    </aside>
+    <section className="palette" aria-label="그래픽 선택">
+      <div className="series" role="group" aria-label="시리즈">
+        <button aria-pressed={visibleSeries==="original"} onClick={()=>setSeries("original")}>오리지널 시리즈</button>
+        {catalog.seasonTwo.length>0 && <button aria-pressed={series==="original-2"} onClick={()=>setSeries("original-2")}>오리지널 시즌 2</button>}
+        <button aria-pressed={series==="artist"} onClick={()=>setSeries("artist")}>아티스트 시리즈</button>
+      </div>
+      <div className="art-list">
+        {allGraphics.filter(g=>g.series===visibleSeries && (vintage || hasBack || printSide(g.id)==="front")).map(g=><button key={g.id} aria-pressed={g.id===graphicId} aria-label={g.name} title={g.name} onClick={()=>{
+          setGraphic(g.id); setPanel(getPrintProfile(g,catalog.graphics[g.id]) || enteredWidths[g.id] ? null : "plates"); setSide(printSide(g.id));
+        }}><img src={`/reference/${g.file}`} alt=""/></button>)}
+      </div>
+      {graphic && vintage && <VintageInks key={vintageKey} slots={slots} colors={colors} onChange={(index, color) => {
+        setVintageColors(old => ({...old, [vintageKey]:(old[vintageKey] ?? sourceColors).map((c,i) => i === index ? color : c)}));
+      }}/>}
+      {graphic && !vintage && inks.length > 0 && <div className="ink-options" role="group" aria-label="잉크 색상">
+        {inks.map(ink=><button key={ink.label} type="button" aria-pressed={activeInk===ink}
+          onClick={()=>setInkByGraphic(old=>({...old,[retailKey]:ink.label}))}>
+          <span className="ink-swatch" aria-hidden="true">{ink.swatches.map(color=><i key={color} style={{backgroundColor:color}}/>)}</span>
+          {ink.label}
+        </button>)}
+      </div>}
+      {graphic && <button className="remove" onClick={()=>{setGraphic(null);setPanel(null)}}>그래픽 제거</button>}
+    </section>
+    {panel==="plates" && graphic && <PlateControls key={graphic.id} name={graphic.name} slots={slots} colors={plateColors} visibility={visibility}
+      onSetWidth={!recordedSize && aspect ? width=>{
+        const updated={...enteredWidths,[graphic.id]:width};setEnteredWidths(updated);
+        try {localStorage.setItem("garment-print-widths-mm",JSON.stringify(updated));} catch {}
+      } : undefined}
+      onToggle={i=>setHiddenPlates(old=>{const current=old[plateKey] ?? [];return {...old,[plateKey]:current.includes(i)?current.filter(n=>n!==i):[...current,i]};})}
+      onClose={()=>setPanel(null)} output={output} sizeLabel={sizeText} garmentLabel={garmentLabel} widthComparison={widthComparison} frame={frame}
+      filmLabel={recordedSize?.canvasWidthMm && recordedSize.canvasHeightMm ?
+        `${spec?.stage==="first_submission"?"1차 제출 필름":"필름"} ${+recordedSize.canvasWidthMm.toFixed(1)} × ${+recordedSize.canvasHeightMm.toFixed(1)} mm · 100% 출력 기준` : undefined}
+      sourceLabel={film ? "필름 원본 분판" : graphic.plates?.length && graphic.series==="original-2" ? "도안 시트에서 복원한 분판" : graphic.plates?.length ? "단색 원본" : "이미지에서 분리한 판"}
+      downloads={film?.plates.map(p=>"/reference/"+p.file)}/>}
+    {panel==="vintage" && <VintagePicker selected={vintage} hasSamples={!!catalog.hasSamples} onClose={()=>setPanel(null)}
+      onSelect={product=>{setVintage(product);setPanel(null)}}/>}
+    {(panel==="garment" || panel==="size") && <section className="drawer" aria-label={panel==="size"?"사이즈":"의류 종류"}>
+      <button className="close" aria-label="닫기" onClick={()=>setPanel(null)}>×</button>
+      <div className="choices">{panel==="garment"?availableGarments.map(g=><button key={g.id} aria-pressed={!vintage && g.id===kind} onClick={()=>{
+        if(side==="back" && catalog.basePhotos && !catalog.basePhotos.some(p=>p.id===g.id && p.back)) {
+          setSide("front"); if(printSide(graphicId ?? undefined)==="back")setGraphic(null);
+        }
+        setVintage(undefined);setKind(g.id);setSize(g.sizes.includes(size)?size:g.sizes[0]);setPanel(null);
+      }}>{g.label}</button>):garment.sizes.map(s=><button key={s} aria-pressed={s===size} onClick={()=>{setSize(s);setPanel(null)}}>{s}</button>)}</div>
+    </section>}
+    </div>
+    {gallery && <ProductGallery/>}
+  </main>;
 }

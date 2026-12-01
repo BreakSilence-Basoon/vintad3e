@@ -4,6 +4,7 @@ export type InkOption = {
   label: string;
   swatches: string[];
   sourceColors?: string[];
+  derivedPlates?: {input:import("./inkPlates").InkPlateInput; visibility:boolean[]};
   layers?: {url:string;color:string; visible:boolean}[];
   // A flattened multicolor reference keeps the original layer assignment.
   preserveArtwork?: boolean;
